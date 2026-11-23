@@ -1,0 +1,47 @@
+# Phase 1 execution log
+
+- Created the local repository and a project-specific CPython 3.13.14 environment. The default interpreter is 3.14.4.
+- NVIDIA reports an RTX 3000 Ada Generation Laptop GPU with 8,188 MiB, compute capability 8.9 and driver 596.71. The driver advertises CUDA compatibility through 13.2.
+- The project repository's Japan S3 link returned HTTP 403. The official Figshare v1 record is accessible. Its metadata and published archive checksum are saved in `results/phase1/figshare.json`.
+- Read the ZIP64 central directory of Figshare file 38030910. The Japan and India entries are individually stored and have separate archive CRC32 values. Downloaded the authors' label map and file inventory. Their MD5 hashes match Figshare metadata. The official map uses IDs 1–4 in D00/D10/D20/D40 order. The YOLO mapping uses IDs 0–3 in that same order.
+- Wrote the research protocol and a deterministic preparation pipeline before observing partition class distributions or performing any detector inference. Implemented the two-epoch feasibility entry point with allocation counters and device telemetry.
+- India download verified at 526,709,145 bytes. Its 17,371 JPEG/XML filenames match the published file list. The training tree has 7,706 images and 7,706 XMLs. It contains additional historical label codes, which the four-class conversion counts and excludes.
+- Japan download verified at 1,072,598,857 bytes. All 23,639 Japanese JPEG/XML filenames match the official inventory. CRC checks pass for both country ZIPs and every enclosed member. The full six-country archive was not downloaded.
+
+## Data and leakage audit
+
+There were 10,506 paired Japanese training images/XMLs and 7,706 Indian pairs. Two Indian images had nonstandard EXIF orientation and were excluded. Nineteen target boxes needed boundary clipping across the two eligible pools. The audit records counts of historical labels outside the four-class task. An image with zero target boxes can contain other annotated objects.
+
+Across 18,210 eligible images the audit found zero repeated JPEG byte hashes and 15,879 inferred groups. Of these, 924 contained multiple images, the largest had 284 images, and none spanned countries. The graph contains 2,085 global thumbnail/hash links, 852 global links confirmed by local feature geometry and 196 visually supported filename-neighbor links. These counts describe edges, which may be redundant within a group. There were 14,404 consecutive-ID pairs and their median perceptual-hash distance was 30 bits out of 64. Image IDs, exact byte hashes and assigned groups had zero cross-partition overlap.
+
+The Japanese files contained no EXIF capture timestamps. The Indian files had no DateTimeOriginal or DateTimeDigitized entries. The 6,016 eligible Indian images with a general modification time carry editor metadata. These dates cannot establish capture order. A visual spot check of six linked pairs found recurring landmarks in widely separated IDs, including Japan_002459/Japan_009424 and India_003822/India_005898. Japan_002038/Japan_002041 show different road views despite their nearby IDs and weak visual link. Conservative groups can include unrelated scenes. Changed viewpoints and revisits can also evade matching. The bootstrap uses inferred groups as the closest available proxy for independent observations.
+
+### Partition support
+
+Each class cell gives **images containing the class / annotated boxes**. One image can appear in multiple columns.
+
+| Partition | Images | Groups | Boxes | D00 | D10 | D20 | D40 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Japan training | 700 | 667 | 1,032 | 189 / 262 | 152 / 255 | 300 / 379 | 70 / 136 |
+| Japan validation | 120 | 116 | 171 | 28 / 33 | 23 / 41 | 56 / 75 | 17 / 22 |
+| Japan calibration | 200 | 195 | 319 | 52 / 70 | 51 / 88 | 84 / 118 | 29 / 43 |
+| Japan test | 200 | 194 | 337 | 61 / 82 | 38 / 73 | 95 / 125 | 30 / 57 |
+| India test | 450 | 381 | 412 | 56 / 83 | **2 / 2** | 116 / 137 | 94 / 190 |
+
+### India test audit
+
+Of 450 images, 239 have zero annotated target boxes and 48 contain two or more target classes. All four classes occur.
+
+| Class | Images | Images (%) | Boxes | Positive groups | Low support |
+|---|---:|---:|---:|---:|---|
+| D00 longitudinal crack | 56 | 12.44 | 83 | 52 | No |
+| D10 transverse crack | 2 | 0.44 | 2 | 2 | **Yes** |
+| D20 alligator crack | 116 | 25.78 | 137 | 95 | No |
+| D40 pothole | 94 | 20.89 | 190 | 77 | No |
+
+Indian D10 support is too low for a credible class-specific comparison. The threshold was declared before sampling. All groups retain their original seeded assignments.
+
+### Preparation tests
+
+The initial fixture run passed seven checks. Six integration checks awaited the manifests. A later full run, including the additional pool-wide edge/ownership check, passed all 14 checks in 17.84 seconds with zero failures or skips. This includes round-trip comparison against original XML and image bytes in all five partitions.
+A second end-to-end preparation from the verified archives reproduced every byte of all seven manifests, including the full candidate pool and link graph. SHA-256 values are in `results/phase1/manifest-sha256.txt`.

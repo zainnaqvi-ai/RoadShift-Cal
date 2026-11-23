@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+*.pt
+*.cache
+data/*
+!data/manifests/
+models/
+results/phase1/run*/
+.local/

@@ -1,0 +1,10 @@
+{
+  "os": "Microsoft Windows 11 Pro",
+  "build": "10.0.26300",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900H",
+  "cores": 14,
+  "threads": 20,
+  "installed_ram_bytes": 34359738368.0,
+  "addressable_bytes": 33974132736,
+  "visible_ram_kib": 33177864
+}

@@ -1,0 +1,240 @@
+{
+  "pool": {
+    "Japan": {
+      "official_train_images": 10506,
+      "xml_files": 10506,
+      "orphan_xml": 0,
+      "gps_tag_present": 0,
+      "datetime_tag_present": 0,
+      "other_label_D44": 3995,
+      "other_label_D43": 736,
+      "other_label_D50": 3553,
+      "bounded_target_boxes": 17,
+      "eligible": 10506
+    },
+    "India": {
+      "official_train_images": 7706,
+      "xml_files": 7706,
+      "orphan_xml": 0,
+      "gps_tag_present": 0,
+      "datetime_tag_present": 6016,
+      "other_label_D44": 1062,
+      "other_label_D01": 179,
+      "other_label_D11": 45,
+      "other_label_D50": 28,
+      "other_label_D43": 57,
+      "nonstandard_orientation": 2,
+      "bounded_target_boxes": 2,
+      "other_label_D0w0": 1,
+      "eligible": 7704
+    }
+  },
+  "eligible": 18210,
+  "groups": 15879,
+  "largest_group": 284,
+  "multiple_image_groups": 924,
+  "mixed_country_groups": 0,
+  "links_by_reason": {
+    "neighbor_visual": 196,
+    "global_visual": 2085,
+    "global_geometry": 852
+  },
+  "duplicate_bytes_extra_images": 0,
+  "consecutive_pairs": 14404,
+  "median_consecutive_phash": 30.0,
+  "group_split_overlap": 0,
+  "image_id_split_overlap": 0,
+  "byte_hash_split_overlap": 0,
+  "splits": {
+    "india_test": {
+      "images": 450,
+      "groups": 381,
+      "boxes": 412,
+      "multiclass_images": 48,
+      "empty_images": 239,
+      "classes": {
+        "D00": {
+          "images": 56,
+          "boxes": 83,
+          "groups": 52,
+          "percent": 12.44,
+          "low_support": false
+        },
+        "D10": {
+          "images": 2,
+          "boxes": 2,
+          "groups": 2,
+          "percent": 0.44,
+          "low_support": true
+        },
+        "D20": {
+          "images": 116,
+          "boxes": 137,
+          "groups": 95,
+          "percent": 25.78,
+          "low_support": false
+        },
+        "D40": {
+          "images": 94,
+          "boxes": 190,
+          "groups": 77,
+          "percent": 20.89,
+          "low_support": false
+        }
+      },
+      "absent": []
+    },
+    "japan_test": {
+      "images": 200,
+      "groups": 194,
+      "boxes": 337,
+      "multiclass_images": 59,
+      "empty_images": 44,
+      "classes": {
+        "D00": {
+          "images": 61,
+          "boxes": 82,
+          "groups": 59,
+          "percent": 30.5,
+          "low_support": false
+        },
+        "D10": {
+          "images": 38,
+          "boxes": 73,
+          "groups": 38,
+          "percent": 19.0,
+          "low_support": false
+        },
+        "D20": {
+          "images": 95,
+          "boxes": 125,
+          "groups": 94,
+          "percent": 47.5,
+          "low_support": false
+        },
+        "D40": {
+          "images": 30,
+          "boxes": 57,
+          "groups": 29,
+          "percent": 15.0,
+          "low_support": false
+        }
+      },
+      "absent": []
+    },
+    "japan_train": {
+      "images": 700,
+      "groups": 667,
+      "boxes": 1032,
+      "multiclass_images": 165,
+      "empty_images": 178,
+      "classes": {
+        "D00": {
+          "images": 189,
+          "boxes": 262,
+          "groups": 184,
+          "percent": 27.0,
+          "low_support": false
+        },
+        "D10": {
+          "images": 152,
+          "boxes": 255,
+          "groups": 152,
+          "percent": 21.71,
+          "low_support": false
+        },
+        "D20": {
+          "images": 300,
+          "boxes": 379,
+          "groups": 284,
+          "percent": 42.86,
+          "low_support": false
+        },
+        "D40": {
+          "images": 70,
+          "boxes": 136,
+          "groups": 69,
+          "percent": 10.0,
+          "low_support": false
+        }
+      },
+      "absent": []
+    },
+    "japan_calibration": {
+      "images": 200,
+      "groups": 195,
+      "boxes": 319,
+      "multiclass_images": 59,
+      "empty_images": 54,
+      "classes": {
+        "D00": {
+          "images": 52,
+          "boxes": 70,
+          "groups": 52,
+          "percent": 26.0,
+          "low_support": false
+        },
+        "D10": {
+          "images": 51,
+          "boxes": 88,
+          "groups": 49,
+          "percent": 25.5,
+          "low_support": false
+        },
+        "D20": {
+          "images": 84,
+          "boxes": 118,
+          "groups": 82,
+          "percent": 42.0,
+          "low_support": false
+        },
+        "D40": {
+          "images": 29,
+          "boxes": 43,
+          "groups": 27,
+          "percent": 14.5,
+          "low_support": false
+        }
+      },
+      "absent": []
+    },
+    "japan_validation": {
+      "images": 120,
+      "groups": 116,
+      "boxes": 171,
+      "multiclass_images": 28,
+      "empty_images": 32,
+      "classes": {
+        "D00": {
+          "images": 28,
+          "boxes": 33,
+          "groups": 28,
+          "percent": 23.33,
+          "low_support": false
+        },
+        "D10": {
+          "images": 23,
+          "boxes": 41,
+          "groups": 23,
+          "percent": 19.17,
+          "low_support": false
+        },
+        "D20": {
+          "images": 56,
+          "boxes": 75,
+          "groups": 56,
+          "percent": 46.67,
+          "low_support": false
+        },
+        "D40": {
+          "images": 17,
+          "boxes": 22,
+          "groups": 17,
+          "percent": 14.17,
+          "low_support": false
+        }
+      },
+      "absent": []
+    }
+  }
+}

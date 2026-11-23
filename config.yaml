@@ -1,0 +1,10 @@
+seed: 2027
+classes: [D00, D10, D20, D40]
+targets:
+  Japan: {train: 700, validation: 120, calibration: 200, test: 200}
+  India: {test: 450}
+benchmark: {train: 96, validation: 24, epochs: 2, imgsz: 416, batch: 4, device: 0}
+inference: {imgsz: 416, conf: 0.001, iou: 0.70, max_det: 300, agnostic_nms: false, augment: false}
+calibration: {C: 1.0, epsilon: 0.000001, solver: lbfgs, max_iter: 1000}
+bootstrap_repetitions: 1000
+proposed_main: {epochs: 8, patience: 3, optimizer: AdamW, lr0: 0.001, close_mosaic: 0, workers: 0, cache: false}

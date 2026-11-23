@@ -1,0 +1,10 @@
+{
+  "data/raw/official_file_list.txt": "08993a6e2bca4a841c2f37b526e52d96",
+  "results/phase1/official_label_map.pbtxt": "1c2f8cabf4217798538989ebe203db2e",
+  "India": {
+    "matching_image_and_xml_filenames": 17371
+  },
+  "Japan": {
+    "matching_image_and_xml_filenames": 23639
+  }
+}
