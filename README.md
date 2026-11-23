@@ -2,9 +2,29 @@
 
 **Does confidence calibration fitted on Japanese road-damage imagery remain reliable when a YOLOv8n detector encounters Indian road imagery?**
 
-This undergraduate research pilot uses four RDD2022 road-damage classes and one source-to-target comparison. The detector learns on Japan. A separate logistic regression will learn how raw detector confidence relates to correct, uniquely matched detections on Japan. Evaluating that same correction on India measures its transfer. A missed object contributes to recall and has no emitted score for calibration.
+This undergraduate research pilot uses four RDD2022 road-damage classes and one source-to-target comparison. The detector learns on Japan. A separate logistic regression learns how raw detector confidence relates to correct, uniquely matched detections on Japan. Evaluating that same correction on India measures its transfer. A missed object contributes to recall and has no emitted score for calibration.
 
-## Phase 1 reproduction on Windows
+## Held-out results
+
+The Japanese confidence correction showed **no established benefit on the Indian test set**. Both primary point estimates improved in Japan and worsened in India. All four paired 95% intervals included zero. The five-bin sensitivity check favored Platt in Japan. Its Indian interval included zero.
+
+| Test domain | Images | GT boxes | mAP@0.5 | Precision | Recall | TP / FP / FN |
+|---|---:|---:|---:|---:|---:|---|
+| Japan | 200 | 337 | 0.0951 | 0.1364 | 0.2611 | 88 / 557 / 249 |
+| India | 450 | 412 | 0.0113 | 0.0678 | 0.0291 | 12 / 165 / 400 |
+
+The locked raw cutoff was 0.04. Original and corrected probabilities scored the same 645 Japanese and 177 Indian detections. The fitted equation was `sigmoid(0.920790 × logit(p_clipped) + 0.437082)`, learned on 670 Japanese calibration detections. The table reports Platt minus raw intervals from 1,000 paired group draws per domain.
+
+| Metric | Japan, raw → Platt | Japan 95% CI for change | India, raw → Platt | India 95% CI for change |
+|---|---:|---:|---:|---:|
+| Brier | 0.1164 → 0.1145 | [−0.0053, +0.0008] | 0.0678 → 0.0747 | [−0.0007, +0.0132] |
+| ECE, 10 bins | 0.0564 → 0.0264 | [−0.0487, +0.0003] | 0.0428 → 0.0672 | [−0.0406, +0.0584] |
+| ECE, 5 bins | 0.0543 → 0.0121 | [−0.0560, −0.0063] | 0.0134 → 0.0672 | [−0.0226, +0.0586] |
+| TP/FP AUROC | 0.6606 → 0.6606 | [0, 0] | 0.5798 → 0.5798 | [0, 0] |
+
+Indian D10 has **two boxes in two images from two groups**. Its per-class numbers support description only. Intervals condition on one detector and calibrator and treat inferred visual groups as resampling units. The [numerical guide](STUDY_NOTES/RESULTS_EXPLAINED.md) gives the full Indian class-support and performance table.
+
+## Environment and data on Windows
 
 Open this directory in PyCharm and select `.venv\Scripts\python.exe` as the project interpreter. In PowerShell, start at the repository root. For a new checkout, use a 64-bit Python 3.13 executable to create the environment. The commands below assume that interpreter is available as `py -3.13`.
 
@@ -16,23 +36,47 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python src/acquire.py India
 .\.venv\Scripts\python src/acquire.py inventory
 .\.venv\Scripts\python src/prepare_data.py
-.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m pytest -q tests/test_prepare.py tests/test_research.py
 New-Item -ItemType Directory -Force models | Out-Null
 curl.exe -fLsS -o models/yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt
 curl.exe -fLsS -o models/yolo11n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt
 .\.venv\Scripts\python src/environment.py
-.\.venv\Scripts\python src/benchmark.py --reproduce
 ```
 
 The acquisition script fetches stored members from the official Figshare ZIP. It checks member size, outer-member CRC32 and all inner ZIP CRCs, and records SHA-256 for each country archive. The published whole-archive MD5 applies to the complete six-country download. Data preparation opens only the two countries' annotated training directories. The numeric names are candidate sequence hints. The audit records the image evidence used to group them. Exact and similarity matches are checked across the eligible pool before selecting partitions. Ultralytics uses YOLO11n for its built-in mixed-precision self-test. YOLOv8n is the only detector trained.
 
-## Evidence
+## Reproduce the research
 
-Phase 1 is complete. The five partitions contain 700/120/200/200 Japanese images (training/validation/calibration/test) and 450 Indian test images. India has two D10 boxes in two images. All 14 preparation checks passed, and a second preparation reproduced all seven manifests byte-for-byte. The local tag `protocol-v1` identifies the pre-evaluation freeze at `bed79f8`.
+The original run used seed 2027, YOLOv8n, GPU 0, AMP, AdamW, batch 4 and 416-pixel inputs. It completed eight epochs in 524 seconds and selected epoch 8. The frozen protocol and manifests are in tag `protocol-v1` at `bed79f8`. The analysis implementation was committed at `096c2e9` before final-test inference.
 
-The GPU benchmark took 52.50 seconds, including setup and final validation. Epochs took 16.45 and 12.42 seconds including validation. Peak PyTorch allocation was 292.49 MiB. The recommendation awaiting researcher approval is one run capped at eight epochs. Detection and calibration research outcomes remain unmeasured. The reproduction command writes to `.local/benchmark-reproduction` and preserves the original evidence.
+**Using the existing evidence.** From the root, run the following commands with the project interpreter. Evaluation reads the cached boxes, original XML annotations and fitted coefficients. It makes zero calls to the detector. The full integration tests also verify the local checkpoint.
 
-The [execution log](PROGRESS.md) contains the complete class distributions and hardware measurements. The [protocol](PROTOCOL.md) specifies the threshold, calibration population and statistical uncertainty. The [manifests](data/manifests/) identify the original archive members. All measurements can be inspected in the [Phase 1 evidence directory](results/phase1/).
+```powershell
+.\.venv\Scripts\python -m src.evaluate
+.\.venv\Scripts\python -m src.figures
+.\.venv\Scripts\python -m pytest -q
+```
+
+**Reproducing the whole run independently.** In a new PowerShell session, set a separate output directory. Use the prepared data and verified pretrained weights from the setup above. These commands train once in the new location, lock the validation threshold, fit Platt on Japan calibration and evaluate both test domains. Each prediction cache verifies the checkpoint and manifest before resuming. The primary training entry point refuses to overwrite a completed or partial run.
+
+```powershell
+$env:ROADSHIFT_OUTPUT_DIR = Join-Path (Get-Location) '.local/research-reproduction'
+.\.venv\Scripts\python -m src.train
+.\.venv\Scripts\python -m src.predict japan_validation
+.\.venv\Scripts\python -m src.calibrate threshold
+.\.venv\Scripts\python -m src.predict japan_calibration
+.\.venv\Scripts\python -m src.calibrate fit
+.\.venv\Scripts\python -m src.predict japan_test india_test
+.\.venv\Scripts\python -m src.evaluate
+.\.venv\Scripts\python -m src.figures
+.\.venv\Scripts\python -m pytest -q
+```
+
+To rebuild the PDF, run `python report/build_report.py` with ReportLab 4.4.9 and Pillow available. The report builder honors the same output-directory variable. Set it only for an independent reproduction. The original experiment uses the repository root by default.
+
+**Inspecting the artifacts.** Each SQLite file under `results/predictions/` contains a metadata table with the inference settings and provenance. The predictions table contains image ID, domain, group ID and a JSON array of original-pixel boxes in saved order. Each box stores x1, y1, x2, y2, raw confidence and class index. Empty arrays preserve images with no emitted boxes. Compressed CSV files contain the raw-threshold population, match outcomes and both probabilities. The fitted model is portable JSON containing its slope, intercept, clipping constant, optimizer settings, fit counts and provenance.
+
+See the [protocol](PROTOCOL.md), [progress log](PROGRESS.md), [dataset manifests](data/manifests/), [training evidence](results/training/), [machine-readable metrics and bin counts](results/metrics.json), [figures](results/figures/), [research report](report/research_report.pdf) and [study notes](STUDY_NOTES/). This pilot studies one fitted detector, one calibrator and two held-out country samples.
 
 ## Licensing and authorship
 

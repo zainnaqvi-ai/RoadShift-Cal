@@ -72,3 +72,41 @@ Scaling epoch 2 training time by 700/96 and its remaining time by 120/24 gives a
 The researcher approved one main run, capped at eight epochs, under protocol-v1. The training entry point verifies the tag, all manifest digests, pretrained weight digest, and every training and validation image and label before fitting.
 
 Before any final-test inference, all 30 preparation and research-method checks passed. They cover matching ties, IoU endpoints, the raw threshold grid, AP, calibration membership and clipping, Brier reference values, ECE endpoints, paired group multiplicity, and invalid-bootstrap handling. The implementation retains one row in the raw cache for every image, including empty detection arrays.
+
+### Completed main training
+
+The single run finished all eight epochs in 524.25 seconds. Epoch 8 had the highest native validation fitness (0.04230) and supplied the saved best checkpoint. Training consumed 700 images and validation consumed 120, with zero corrupt images reported. AMP remained active. Measured peak allocation was 317.44 MiB and peak reservation was 344 MiB. The checkpoint SHA-256 is 086331e6639b65546ca331496a36de1d5165564fe306bfbab5866ba24d1073bd.
+GPU telemetry recorded 519 samples, peaking at 45 °C and 503 MiB whole-device memory. During batch-one prediction Ultralytics occasionally logged its NMS wall-time warning. In the pinned implementation, output for the current image is assigned after NMS and before the time check (ultralytics/utils/nms.py lines 157–164). The batch contains one image, so this warning leaves no further batch images pending.
+
+### Phase 3 — prediction cache and validation threshold
+
+All 120 validation images were inferred once. The prescribed grid selected raw confidence 0.04, with 48 TP, 321 FP and 123 FN. All 99 grid rows, the manifest, checkpoint and prediction digest are recorded in results/threshold.json. This threshold was saved before any calibration fit or final-test inference.
+
+### Phase 4 — calibrator locked before final inference
+
+All 200 Japan calibration images have cached outputs. At the locked cutoff, 670 detections from 151 images supplied 93 TP and 577 FP. L2 logistic regression converged in 13 iterations, with slope 0.9207899220 and intercept 0.4370819895. Its JSON record binds the Japanese calibration manifest, predictions, checkpoint and threshold via SHA-256.
+
+The final prediction caches are complete for 200 Japanese and 450 Indian test images. Statistical evaluation reads these saved boxes without running the detector.
+
+### Phase 5 — held-out evaluation
+
+The frozen analysis produced results/metrics.json, two operating-population CSV files, the 5- and 10-bin counts, and the 1,000-draw paired group bootstrap in each country. Both final domains were analyzed with the previously saved threshold and calibrator.
+
+| Country | Operating detections | TP / FP / FN | mAP50 | Precision | Recall |
+|---|---:|---|---:|---:|---:|
+| Japan | 645 | 88 / 557 / 249 | 0.0951 | 0.1364 | 0.2611 |
+| India | 177 | 12 / 165 / 400 | 0.0113 | 0.0678 | 0.0291 |
+
+In Japan the paired Brier difference was −0.00189 (95% CI −0.00532 to +0.00084), and the 10-bin ECE difference was −0.03008 (−0.04867 to +0.00026). In India the differences were +0.00691 (−0.00068 to +0.01322) and +0.02441 (−0.04057 to +0.05836), respectively. Every primary interval included zero. The Japanese five-bin ECE interval excluded zero in the direction of improvement. All 1,000 draws were valid for all reported differences in both domains. Only two Indian images contained D10. Its AP, precision and recall are descriptive only.
+
+### Verification
+
+- Reverified both official country ZIP hashes. The manifest and protocol diff against the freeze tag is empty.
+- All 35 tests passed, with zero failures or skips. The artifact checks validate the checkpoint digest, calibration provenance, class support, image membership, unique TP claims, AP, Brier, AUROC and bin counts. An independent calculation using whole-group totals reproduced both countries' Brier, ECE10 and ECE5 interval endpoints to an absolute tolerance of 1e−12.
+- Replayed the analysis from all four saved databases. The metrics JSON and both operating-population CSV archives were byte-identical. Checkpoint, calibrator, raw databases and threshold retained their digests. The verification records are under `results/verification/`.
+
+### Phases 6–7 — report and researcher materials
+
+The two-page report and README present the primary results, secondary bin sensitivity, support counts, uncertainty and Codex assistance. The report keeps Discussion and Limitations reserved for the researcher. Four separate study files cover ML concepts, 15 interview questions, three spoken explanations, and a numerical reading guide. Each interview answer and spoken explanation is explicitly marked as a draft to rewrite.
+
+The main run, calibration fit and final evaluation follow protocol-v1. No post-hoc scientific analyses were added. The completed research is ready for researcher review.

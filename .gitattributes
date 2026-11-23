@@ -1,6 +1,14 @@
 * text=auto
+*.pdf binary
+*.sqlite binary
+*.gz binary
+*.png binary
 *.csv text eol=lf
 *.py text eol=lf
 *.md text eol=lf
 *.yaml text eol=lf
 results/phase1/official_label_map.pbtxt -text
+# Preserve byte-level provenance on fresh checkouts with different Git EOL settings.
+results/threshold.json -text
+models/platt.json -text
+results/metrics.json -text

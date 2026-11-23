@@ -1,0 +1,52 @@
+{
+  "slope": 0.9207899220325737,
+  "intercept": 0.43708198949691146,
+  "n": 670,
+  "tp": 93,
+  "fp": 577,
+  "images_with_detections": 151,
+  "iterations": 13,
+  "converged": true,
+  "settings": {
+    "C": 1.0,
+    "epsilon": 1e-06,
+    "solver": "lbfgs",
+    "max_iter": 1000
+  },
+  "source": {
+    "split": "japan_calibration",
+    "protocol": "bed79f82944c0aba8fb12aade6a41d4ae48fe825",
+    "manifest_sha256": "e02250f0edb6864ae1c49f3b261956185a314f4e9d46ef99a13f28225d404f1d",
+    "checkpoint_sha256": "086331e6639b65546ca331496a36de1d5165564fe306bfbab5866ba24d1073bd",
+    "classes": [
+      "D00",
+      "D10",
+      "D20",
+      "D40"
+    ],
+    "settings": {
+      "imgsz": 416,
+      "conf": 0.001,
+      "iou": 0.7,
+      "max_det": 300,
+      "agnostic_nms": false,
+      "augment": false,
+      "rect": false,
+      "batch": 1,
+      "half": false,
+      "device": 0
+    },
+    "box_fields": [
+      "x1",
+      "y1",
+      "x2",
+      "y2",
+      "raw_confidence",
+      "class_index"
+    ],
+    "coordinates": "original image pixels; prediction index is array order"
+  },
+  "predictions_sha256": "edc6aebb93f76c1841d66b6276130e91fc9393ce019adfd84fbb4c2fb3339c52",
+  "threshold": 0.04,
+  "threshold_sha256": "144af250ec76dc38f903ba4b6baa1035bf00b4c33d4c21e7a690a62673a7a7f8"
+}

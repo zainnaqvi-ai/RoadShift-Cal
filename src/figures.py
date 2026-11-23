@@ -47,7 +47,7 @@ def reliability(domains, k):
             bins = data["bins"][method][str(k)]
             nonempty = [r for r in bins if r["n"]]
             ax.plot([r["mean_confidence"] for r in nonempty], [r["fraction_tp"] for r in nonempty],
-                    marker=marker, lw=1.4, color=color, label=label, markersize=4)
+                    marker=marker, linestyle="none", color=color, label=label, markersize=4.5)
             bar.bar((np.arange(k)+.5+offset)/k, [r["n"] for r in bins], width=.34/k, color=color)
         ax.set_title(f"{domain.split('_')[0].title()}  ·  {data['operating_detections']} detections", loc="left")
         ax.set(xlim=(0,1), ylim=(-.02,1.02), yticks=np.arange(0,1.01,.25))

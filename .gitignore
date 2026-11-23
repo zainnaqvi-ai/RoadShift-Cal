@@ -6,6 +6,7 @@ __pycache__/
 *.cache
 data/*
 !data/manifests/
-models/
+models/*
+!models/platt.json
 results/phase1/run*/
 .local/

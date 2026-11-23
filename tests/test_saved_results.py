@@ -9,7 +9,7 @@ import pytest
 from sklearn.metrics import brier_score_loss, roc_auc_score
 
 from src.calibrate import rescore
-from src.experiment import BEST, CLASSES, RESULTS, load_json, manifest, sha
+from src.experiment import BEST, CLASSES, RESULTS, ROOT, load_json, manifest, sha
 from src.matched_data import population
 from src.predict import PLATT, THRESHOLD, database
 
@@ -37,6 +37,7 @@ def test_frozen_model_and_fitting_records():
 def test_heldout_artifact_against_raw_cache(split):
     fit = load_json(PLATT)
     results = load_json(RESULTS / "metrics.json")["domains"][split]
+    audited = load_json(ROOT / "results/phase1/audit.json")["splits"][split]
     rows = manifest(split)
     with closing(sqlite3.connect(database(split).as_uri()+"?mode=ro",uri=True)) as db:
         all_rows = db.execute("SELECT image_id,boxes FROM predictions").fetchall()
@@ -55,6 +56,8 @@ def test_heldout_artifact_against_raw_cache(split):
     for i, cls in enumerate(CLASSES):
         support = det["per_class"][cls]
         assert support["boxes"] == truth[cls].sum()
+        for field in ("boxes","images","groups","low_support"):
+            assert support[field] == audited["classes"][cls][field]
         ranked = raw[raw.cls==i].sort_values(["raw","id","index"],ascending=[False,True,True])
         cumulative = ranked.tp.cumsum().to_numpy()
         precision = cumulative / np.arange(1,len(cumulative)+1)
@@ -78,3 +81,37 @@ def test_heldout_artifact_against_raw_cache(split):
     assert results["groups"] == len({r["group"] for r in rows})
     if split == "india_test":
         assert det["per_class"]["D10"]["low_support"] and det["per_class"]["D10"]["boxes"] == 2
+
+
+@pytest.mark.parametrize("split", ["japan_test","india_test"])
+def test_bootstrap_intervals_from_independent_group_totals(split):
+    """Compare detection-row reweighting with a separate group-sum calculation."""
+    expected = load_json(RESULTS / "metrics.json")["domains"][split]["paired"]
+    data = pd.read_csv(RESULTS / "predictions" / (split+"_operating.csv.gz"), float_precision="round_trip")
+    groups = sorted({r["group"] for r in manifest(split)})
+    n = len(groups)
+    row_group = np.array([groups.index(g) for g in data.group], dtype=int)
+    rng = np.random.default_rng(2027)
+    draws = rng.choice(n, size=(1000,n), replace=True)
+    repetitions = np.array([np.bincount(draw, minlength=n) for draw in draws])
+    sizes = repetitions @ np.bincount(row_group, minlength=n)
+    valid = sizes > 0
+    y = data.tp.to_numpy()
+    reference = {}
+    for method in ("raw","platt"):
+        p = data[method].to_numpy()
+        by_group = np.bincount(row_group, weights=(p-y)**2, minlength=n)
+        reference[method] = {"brier": (repetitions[valid] @ by_group)/sizes[valid]}
+        for k in (5, 10):
+            by_bin = np.zeros((n,k))
+            bin_id = np.digitize(p, np.arange(1,k)/k)
+            np.add.at(by_bin,(row_group,bin_id),p-y)
+            residual = repetitions[valid] @ by_bin
+            reference[method][f"ece{k}"] = np.abs(residual).sum(axis=1)/sizes[valid]
+    for key in reference["raw"]:
+        delta = reference["platt"][key]-reference["raw"][key]
+        assert expected[key]["valid"] == valid.sum()
+        if valid.sum() >= 950 and n >= 2:
+            assert np.quantile(delta,[.025,.975]) == pytest.approx(expected[key]["ci95"], abs=1e-12)
+        else:
+            assert expected[key]["ci95"] is None

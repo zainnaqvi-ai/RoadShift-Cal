@@ -4,7 +4,7 @@ from contextlib import closing
 import json
 import sqlite3
 
-from src.experiment import (BEST, CFG, CLASSES, FROZEN, MANIFESTS, RESULTS, ROOT, image_path,
+from src.experiment import (BEST, CFG, CLASSES, FROZEN, MANIFESTS, RESULTS, image_path,
                             load_json, local_yolo, manifest, sha, verify_freeze)
 
 SPLITS = ("japan_validation", "japan_calibration", "japan_test", "india_test")

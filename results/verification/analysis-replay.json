@@ -1,0 +1,15 @@
+{
+  "identical_before_after": true,
+  "sha256": {
+    "results/predictions/india_test.sqlite": "022d8183548802db9ac09df7dafe1edf21779d6afcd61e2531694d8fe4e25688",
+    "results/predictions/japan_calibration.sqlite": "edc6aebb93f76c1841d66b6276130e91fc9393ce019adfd84fbb4c2fb3339c52",
+    "results/predictions/japan_test.sqlite": "61b13886e93dd5e559a2a3f1d35a8b31b111f03d04a16903133b03779a6b5bc5",
+    "results/predictions/japan_validation.sqlite": "7b864b137a1bdc3933358febb97566710573a33efbab0a5b0b161569d550c82d",
+    "models/platt.json": "118c74751bd90caa968a5232a050ba184d2b81991cc7999cd4f5a9d179865fe2",
+    "models/roadshift-best.pt": "086331e6639b65546ca331496a36de1d5165564fe306bfbab5866ba24d1073bd",
+    "results/threshold.json": "144af250ec76dc38f903ba4b6baa1035bf00b4c33d4c21e7a690a62673a7a7f8",
+    "results/metrics.json": "ba4205ffa01601340d0bd6b75e488b7e55f5d702605fe516ce42e99cfdd6d2ad",
+    "results/predictions/india_test_operating.csv.gz": "a35456ee32dd3ca9d05ff6691f418fb81348e883bb5e4da3d0e257d4ffbc0a29",
+    "results/predictions/japan_test_operating.csv.gz": "73d500867eff2087f35b5d326efa2f264d3a0cff19cdfada10cd62346c008dab"
+  }
+}

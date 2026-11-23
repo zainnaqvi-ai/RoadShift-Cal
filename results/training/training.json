@@ -1,0 +1,67 @@
+{
+  "protocol_commit": "bed79f82944c0aba8fb12aade6a41d4ae48fe825",
+  "pretrained_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "completed": true,
+  "epochs": [
+    {
+      "epoch": 1,
+      "elapsed_s": 140.88157179998234,
+      "fitness": 0.00481,
+      "amp": true,
+      "peak_allocated_mib": 282.47705078125
+    },
+    {
+      "epoch": 2,
+      "elapsed_s": 236.70534169999883,
+      "fitness": 0.00771,
+      "amp": true,
+      "peak_allocated_mib": 299.984375
+    },
+    {
+      "epoch": 3,
+      "elapsed_s": 269.05916360000265,
+      "fitness": 0.00921,
+      "amp": true,
+      "peak_allocated_mib": 299.984375
+    },
+    {
+      "epoch": 4,
+      "elapsed_s": 305.4016650999838,
+      "fitness": 0.01828,
+      "amp": true,
+      "peak_allocated_mib": 299.984375
+    },
+    {
+      "epoch": 5,
+      "elapsed_s": 368.25730480000493,
+      "fitness": 0.02263,
+      "amp": true,
+      "peak_allocated_mib": 299.984375
+    },
+    {
+      "epoch": 6,
+      "elapsed_s": 431.3674031999835,
+      "fitness": 0.02727,
+      "amp": true,
+      "peak_allocated_mib": 299.984375
+    },
+    {
+      "epoch": 7,
+      "elapsed_s": 481.95629299999564,
+      "fitness": 0.03139,
+      "amp": true,
+      "peak_allocated_mib": 317.4423828125
+    },
+    {
+      "epoch": 8,
+      "elapsed_s": 518.8620047000004,
+      "fitness": 0.0423,
+      "amp": true,
+      "peak_allocated_mib": 317.4423828125
+    }
+  ],
+  "best_epoch": 8,
+  "best_sha256": "086331e6639b65546ca331496a36de1d5165564fe306bfbab5866ba24d1073bd",
+  "elapsed_s": 524.2483400999918,
+  "peak_reserved_mib": 344.0
+}
