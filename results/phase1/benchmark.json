@@ -1,0 +1,53 @@
+{
+  "completed": true,
+  "seed": 2027,
+  "counts": {
+    "train": {
+      "sample": 96,
+      "full": 700,
+      "boxes_by_class": {
+        "D00": 35,
+        "D10": 40,
+        "D20": 52,
+        "D40": 15
+      }
+    },
+    "validation": {
+      "sample": 24,
+      "full": 120,
+      "boxes_by_class": {
+        "D00": 7,
+        "D10": 9,
+        "D20": 17,
+        "D40": 4
+      }
+    }
+  },
+  "weights_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "python": "3.13.14",
+  "torch": "2.9.1+cu128",
+  "cuda_runtime": "12.8",
+  "gpu": "NVIDIA RTX 3000 Ada Generation Laptop GPU",
+  "amp_active": true,
+  "run_directory": "results/phase1/run",
+  "estimated_seconds_per_full_epoch": 84.04501170829766,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_s": 15.301195299995015,
+      "train_and_val_s": 16.45319169999857,
+      "peak_allocated_mib": 291.3623046875
+    },
+    {
+      "epoch": 2,
+      "train_s": 9.583561399995233,
+      "train_and_val_s": 12.41653669999505,
+      "peak_allocated_mib": 292.49462890625
+    }
+  ],
+  "elapsed_seconds": 52.50067169999238,
+  "peak_allocated_mib": 292.49462890625,
+  "peak_reserved_mib": 318.0,
+  "peak_temperature_c": 41,
+  "peak_device_used_mib": 477
+}

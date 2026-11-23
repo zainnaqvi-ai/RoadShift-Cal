@@ -1,4 +1,5 @@
 """Two-epoch feasibility entry point. Always starts at the original COCO weights."""
+import argparse
 import csv
 import hashlib
 import json
@@ -11,6 +12,8 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+for folder in (".local/ultralytics", ".local/matplotlib"):
+    (ROOT / folder).mkdir(parents=True, exist_ok=True)
 os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".local/ultralytics"))
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".local/matplotlib"))
 os.environ.setdefault("YOLO_OFFLINE", "true")
@@ -22,7 +25,7 @@ OUT = ROOT / "results/phase1"
 CFG = yaml.safe_load((ROOT / "config.yaml").read_text())
 
 
-def benchmark_data():
+def benchmark_data(out):
     data_dir = ROOT / "data/prepared"
     rng = random.Random(CFG["seed"])
     spec = {"path": data_dir.as_posix(), "names": CFG["classes"]}
@@ -40,7 +43,7 @@ def benchmark_data():
             for line in label.read_text().splitlines():
                 class_boxes[CFG["classes"][int(line.split()[0])]] += 1
         counts[which] = {"sample": len(chosen), "full": len(rows), "boxes_by_class": class_boxes}
-        (OUT / f"benchmark_{key}_ids.txt").write_text("\n".join(chosen) + "\n")
+        (out / f"benchmark_{key}_ids.txt").write_text("\n".join(chosen) + "\n")
         listing = data_dir / f"benchmark_{key}.txt"
         listing.write_text("".join((data_dir / "images" / split / f"{i}.jpg").as_posix() + "\n" for i in chosen))
         spec[key] = listing.as_posix()
@@ -49,8 +52,9 @@ def benchmark_data():
     return path, counts
 
 
-def main():
-    out_file = OUT / "benchmark.json"
+def main(out):
+    out.mkdir(parents=True, exist_ok=True)
+    out_file = out / "benchmark.json"
     if out_file.exists() and json.loads(out_file.read_text()).get("completed"):
         raise SystemExit("Completed benchmark already recorded")
     if not torch.cuda.is_available():
@@ -59,7 +63,7 @@ def main():
     weights = ROOT / "models/yolov8n.pt"
     # Ultralytics looks for its auxiliary AMP self-test weight by basename.
     os.chdir(weights.parent)
-    path, counts = benchmark_data()
+    path, counts = benchmark_data(out)
     model = YOLO(weights)
     records = []
     state = {}
@@ -111,7 +115,7 @@ def main():
         model.train(data=str(path), model=str(weights), epochs=2, imgsz=416, batch=4,
                     device=0, amp=True, workers=0, cache=False, seed=CFG["seed"],
                     deterministic=True, optimizer="AdamW", lr0=0.001, patience=3,
-                    close_mosaic=0, plots=False, project=str(OUT), name="run",
+                    close_mosaic=0, plots=False, project=str(out), name="run",
                     verbose=False, save=False)
         if len(records) != 2:
             raise RuntimeError(f"Expected two epoch records, found {len(records)}")
@@ -133,7 +137,7 @@ def main():
                       peak_reserved_mib=torch.cuda.max_memory_reserved()/2**20,
                       peak_temperature_c=max((t[1] for t in telemetry), default=None),
                       peak_device_used_mib=max((t[2] for t in telemetry), default=None))
-        with (OUT / "benchmark_telemetry.csv").open("w", newline="") as f:
+        with (out / "benchmark_telemetry.csv").open("w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["elapsed_s", "temperature_c", "device_used_mib"])
             writer.writerows(telemetry)
@@ -142,4 +146,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reproduce", action="store_true",
+                        help="Write a separate local reproduction alongside the frozen evidence")
+    args = parser.parse_args()
+    main(ROOT / ".local/benchmark-reproduction" if args.reproduce else OUT)

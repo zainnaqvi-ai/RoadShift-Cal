@@ -45,3 +45,24 @@ Indian D10 support is too low for a credible class-specific comparison. The thre
 
 The initial fixture run passed seven checks. Six integration checks awaited the manifests. A later full run, including the additional pool-wide edge/ownership check, passed all 14 checks in 17.84 seconds with zero failures or skips. This includes round-trip comparison against original XML and image bytes in all five partitions.
 A second end-to-end preparation from the verified archives reproduced every byte of all seven manifests, including the full candidate pool and link graph. SHA-256 values are in `results/phase1/manifest-sha256.txt`.
+
+## Protocol freeze and hardware
+
+The local annotated tag `protocol-v1` resolves to `bed79f82944c0aba8fb12aade6a41d4ae48fe825`, containing the protocol and all seven manifests. It predates the feasibility benchmark and any final-test evaluation.
+
+Windows 11 Pro build 26300 reports an Intel Core i9-13900H (14 cores, 20 threads) and 32 GiB installed RAM. NVIDIA driver 596.71 reports a CUDA ceiling of 13.2. PyTorch 2.9.1+cu128 used runtime 12.8 successfully on GPU 0, an RTX 3000 Ada Generation Laptop GPU with 8,188 MiB VRAM. A CUDA tensor computation produced the expected value. Python is 3.13.14 and Ultralytics is 8.3.225. After restoring the pinned NumPy and Pillow wheels, pip's dependency check found zero broken requirements. The final environment passed all 14 tests in 23.99 seconds, with zero failures or skips. Full versions are in `results/phase1/requirements-lock.txt`.
+
+## Feasibility and approval gate
+
+The only training run used pretrained YOLOv8n, 416-pixel images, batch four, GPU 0 and AMP. The built-in AMP self-test passed. The seeded sample contained 96 Japanese training images (142 target boxes) and 24 Japanese validation images (37 boxes), with all classes present in both. Training and final validation completed without CUDA or training errors. An Ultralytics configuration-directory fallback warning occurred during startup. The benchmark entry point now creates the local settings directory in advance.
+
+| Measurement | Epoch 1 | Epoch 2 |
+|---|---:|---:|
+| Training only | 15.30 s | 9.58 s |
+| Training plus validation and callbacks | 16.45 s | 12.42 s |
+
+The instrumented run took 52.50 s including setup and final validation. Peak PyTorch allocation was 292.49 MiB and peak reservation was 318 MiB. Sampled whole-device usage peaked at 477 MiB and GPU temperature at 41 °C. Device samples are spaced about one second apart and can miss brief peaks. The allocation counter records the maximum across the instrumented run.
+
+Scaling epoch 2 training time by 700/96 and its remaining time by 120/24 gives approximately 84 s per full epoch. This projects to approximately 7–11 minutes for five to eight epochs, plus setup, checkpointing and final validation. The estimate depends on throughput and laptop thermal/power conditions.
+
+**Recommendation awaiting explicit researcher approval:** start from the original pretrained weights, seed 2027, at most eight epochs, Japan validation early-stopping patience three, 416 pixels, batch four, AMP, GPU 0, AdamW with initial learning rate 0.001, zero dataloader workers and no image cache. The benchmark establishes resource feasibility. Its small validation subset provides no final performance or calibration evidence. Full training, calibrator fitting and final-test inference remain pending. There are no outstanding Phase 1 technical blockers.

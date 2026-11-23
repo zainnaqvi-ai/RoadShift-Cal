@@ -1,0 +1,26 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "edition": "Professional",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900H",
+  "logical_processors": 20,
+  "physical_cores": 14,
+  "ram_visible_bytes": 33974132736,
+  "python": "3.13.14",
+  "gpu_query": "NVIDIA RTX 3000 Ada Generation Laptop GPU, 596.71, 8188, 8.9",
+  "torch_cuda_available": true,
+  "torch_runtime": "12.8",
+  "cuda_tensor_sum": 6.0,
+  "packages": {
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "ultralytics": "8.3.225",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "opencv-python": "4.12.0.88",
+    "pillow": "11.3.0",
+    "matplotlib": "3.10.7",
+    "pytest": "8.4.2",
+    "pyyaml": "6.0.3"
+  }
+}
