@@ -66,3 +66,9 @@ The instrumented run took 52.50 s including setup and final validation. Peak PyT
 Scaling epoch 2 training time by 700/96 and its remaining time by 120/24 gives approximately 84 s per full epoch. This projects to approximately 7–11 minutes for five to eight epochs, plus setup, checkpointing and final validation. The estimate depends on throughput and laptop thermal/power conditions.
 
 **Recommendation awaiting explicit researcher approval:** start from the original pretrained weights, seed 2027, at most eight epochs, Japan validation early-stopping patience three, 416 pixels, batch four, AMP, GPU 0, AdamW with initial learning rate 0.001, zero dataloader workers and no image cache. The benchmark establishes resource feasibility. Its small validation subset provides no final performance or calibration evidence. Full training, calibrator fitting and final-test inference remain pending. There are no outstanding Phase 1 technical blockers.
+
+## Phase 2 — approval and launch
+
+The researcher approved one main run, capped at eight epochs, under protocol-v1. The training entry point verifies the tag, all manifest digests, pretrained weight digest, and every training and validation image and label before fitting.
+
+Before any final-test inference, all 30 preparation and research-method checks passed. They cover matching ties, IoU endpoints, the raw threshold grid, AP, calibration membership and clipping, Brier reference values, ECE endpoints, paired group multiplicity, and invalid-bootstrap handling. The implementation retains one row in the raw cache for every image, including empty detection arrays.
