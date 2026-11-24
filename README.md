@@ -49,12 +49,24 @@ The acquisition script fetches stored members from the official Figshare ZIP. It
 
 The original run used seed 2027, YOLOv8n, GPU 0, AMP, AdamW, batch 4 and 416-pixel inputs. It completed eight epochs in 524 seconds and selected epoch 8. The frozen protocol and manifests are in tag `protocol-v1` at `bed79f8`. The analysis implementation was committed at `096c2e9` before final-test inference.
 
-**Using the existing evidence.** From the root, run the following commands with the project interpreter. Evaluation reads the cached boxes, original XML annotations and fitted coefficients. It makes zero calls to the detector. The full integration tests also verify the local checkpoint.
+**Checking the existing evidence.** From the repository root, run `.\.venv\Scripts\python -m pytest -q`. The complete suite checks the local detector checkpoint, which is excluded from Git, and the prepared images and original XML. The 35 checks passed during final verification.
+
+**Replaying the cached evaluation.** In a fresh PowerShell session, the block below copies the cached inputs into a new verification directory and writes regenerated metrics, operating-point CSVs and figures there. This uses the original XML archives under `data/raw/` and the fitted coefficients. The cached replay runs on CPU and works without the detector checkpoint.
 
 ```powershell
+$replay = Join-Path (Get-Location) ('.local/replay-' + [guid]::NewGuid().ToString('N'))
+$inputs = @('models/platt.json','results/threshold.json','results/training/training.json','results/training/run/results.csv')
+$inputs += Get-ChildItem results/predictions/*.sqlite | ForEach-Object { 'results/predictions/' + $_.Name }
+foreach ($inputFile in $inputs) {
+    $dest = Join-Path $replay $inputFile
+    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    Copy-Item -LiteralPath $inputFile -Destination $dest
+}
+$env:ROADSHIFT_OUTPUT_DIR = $replay
 .\.venv\Scripts\python -m src.evaluate
+if ($LASTEXITCODE -ne 0) { throw 'Cached evaluation failed' }
 .\.venv\Scripts\python -m src.figures
-.\.venv\Scripts\python -m pytest -q
+Get-FileHash results/metrics.json, (Join-Path $replay 'results/metrics.json')
 ```
 
 **Reproducing the whole run independently.** In a new PowerShell session, set a separate output directory. Use the prepared data and verified pretrained weights from the setup above. These commands train once in the new location, lock the validation threshold, fit Platt on Japan calibration and evaluate both test domains. Each prediction cache verifies the checkpoint and manifest before resuming. The primary training entry point refuses to overwrite a completed or partial run.
@@ -72,7 +84,7 @@ $env:ROADSHIFT_OUTPUT_DIR = Join-Path (Get-Location) '.local/research-reproducti
 .\.venv\Scripts\python -m pytest -q
 ```
 
-To rebuild the PDF, run `python report/build_report.py` with ReportLab 4.4.9 and Pillow available. The report builder honors the same output-directory variable. Set it only for an independent reproduction. The original experiment uses the repository root by default.
+To rebuild the PDF in the replay or reproduction directory, run `python report/build_report.py` in that session with ReportLab 4.4.9 and Pillow available. The report builder honors the same output-directory variable. The original experiment uses the repository root by default.
 
 **Inspecting the artifacts.** Each SQLite file under `results/predictions/` contains a metadata table with the inference settings and provenance. The predictions table contains image ID, domain, group ID and a JSON array of original-pixel boxes in saved order. Each box stores x1, y1, x2, y2, raw confidence and class index. Empty arrays preserve images with no emitted boxes. Compressed CSV files contain the raw-threshold population, match outcomes and both probabilities. The fitted model is portable JSON containing its slope, intercept, clipping constant, optimizer settings, fit counts and provenance.
 
