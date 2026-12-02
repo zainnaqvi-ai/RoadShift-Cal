@@ -13,6 +13,21 @@ THRESHOLD = RESULTS / "threshold.json"
 PLATT = BEST.parent / "platt.json"
 
 
+def load_detector(checkpoint):
+    model = local_yolo()(checkpoint)
+    if list(model.names.values()) != CLASSES:
+        raise ValueError("Checkpoint class map mismatch")
+    return model
+
+
+def predict_boxes(model, source, expected_shape):
+    """Return post-NMS rows in detector order and original-image coordinates."""
+    result = model.predict(source, verbose=False, save=False, **INFERENCE)[0]
+    if tuple(result.orig_shape) != expected_shape:
+        raise ValueError("Image dimensions disagree with the input")
+    return result.boxes.data.cpu().tolist()
+
+
 def database(split):
     if split not in SPLITS:
         raise ValueError(f"Unknown inference split {split}")
@@ -58,16 +73,11 @@ def run(split):
             if row["id"] in done:
                 continue
             if model is None:
-                model = local_yolo()(BEST)
-                if list(model.names.values()) != CLASSES:
-                    raise ValueError("Checkpoint class map mismatch")
+                model = load_detector(BEST)
             image = image_path(row)
             if sha(image) != row["sha256"]:
                 raise ValueError(f"Image digest mismatch: {image}")
-            result = model.predict(str(image), verbose=False, save=False, **INFERENCE)[0]
-            if tuple(result.orig_shape) != (int(row["height"]), int(row["width"])):
-                raise ValueError("Image dimensions disagree with manifest")
-            boxes = result.boxes.data.cpu().tolist()
+            boxes = predict_boxes(model, str(image), (int(row["height"]), int(row["width"])))
             db.execute("INSERT INTO predictions VALUES(?,?,?,?)",
                        (row["id"], row["country"], row["group"], json.dumps(boxes, allow_nan=False)))
             db.commit()

@@ -4,6 +4,26 @@
 
 This undergraduate research pilot uses four RDD2022 road-damage classes and one source-to-target comparison. The detector learns on Japan. A separate logistic regression learns how raw detector confidence relates to correct, uniquely matched detections on Japan. Evaluating that same correction on India measures its transfer. A missed object contributes to recall and has no emitted score for calibration.
 
+## Local visual demo
+
+From the project root, open PowerShell and run these commands in the existing Python 3.13 CUDA environment:
+
+```powershell
+Set-Location E:\Roadshift-cal
+.\.venv\Scripts\python -m pip install -r requirements-demo.txt
+.\.venv\Scripts\python -m streamlit run demo/app.py
+```
+
+Open [RoadShift-Cal on this computer](http://127.0.0.1:8501). In PyCharm, open the repository and select the shared **RoadShift-Cal Demo** run configuration. It uses `.venv\Scripts\python.exe`, module `streamlit`, parameters `run demo/app.py`, and the project root as its working directory. The demo requires CUDA device 0 and the verified trained checkpoint at `models/roadshift-best.pt`, which is excluded from Git. A fresh environment needs the CUDA packages described below.
+
+Upload a JPG or PNG up to 4000 pixels per side. The app corrects orientation, processes the image in memory, and displays the original beside the numbered predictions. Each table row gives the damage class, raw YOLO confidence and fitted Platt confidence for the same box. Uploads and predictions are never written to research outputs or collected as evidence.
+
+The shared detector reads inference settings from the frozen root `config.yaml`, and the shared calibration function reads its log-odds clipping constant there. Japan validation selected the raw cutoff **0.04** after that configuration was frozen. The demo reads it from `demo/config.yaml` and verifies agreement with `results/threshold.json` and `models/platt.json` before inference. It checks the recorded artifact hashes, class order and inference settings. A mismatch stops detection.
+
+This is an illustrative demo. The model may miss or misclassify damage, and its Japanese calibration may transfer poorly to other imagery. Indian test recall was 2.9%. An empty result cannot establish that a road is undamaged. The model has not been validated for road-safety assessment.
+
+The server binds to the loopback address. Before any public distribution or hosting, review the Ultralytics terms, including license notices, corresponding source for covered distributions and the source offer for remote interaction with modified versions. [Project licensing notes](LICENSES.md) · [Ultralytics licensing](https://www.ultralytics.com/license)
+
 ## Held-out results
 
 The Japanese confidence correction showed **no established benefit on the Indian test set**. Both primary point estimates improved in Japan and worsened in India. All four paired 95% intervals included zero. The five-bin sensitivity check favored Platt in Japan. Its Indian interval included zero.
@@ -49,7 +69,7 @@ The acquisition script fetches stored members from the official Figshare ZIP. It
 
 The original run used seed 2027, YOLOv8n, GPU 0, AMP, AdamW, batch 4 and 416-pixel inputs. It completed eight epochs in 524 seconds and selected epoch 8. The frozen protocol and manifests are in tag `protocol-v1` at `bed79f8`. The analysis implementation was committed at `096c2e9` before final-test inference.
 
-**Checking the existing evidence.** From the repository root, run `.\.venv\Scripts\python -m pytest -q`. The complete suite checks the local detector checkpoint, which is excluded from Git, and the prepared images and original XML. The 35 checks passed during final verification.
+**Checking the existing evidence.** With the demo dependencies installed, run `.\.venv\Scripts\python -m pytest -q` from the repository root. The suite checks the local detector checkpoint, prepared images, original XML and in-memory demo predictions on CUDA device 0. To run only the original 35 research checks, use `.\.venv\Scripts\python -m pytest -q tests/test_prepare.py tests/test_research.py tests/test_saved_results.py`.
 
 **Replaying the cached evaluation.** In a fresh PowerShell session, the block below copies the cached inputs into a new verification directory and writes regenerated metrics, operating-point CSVs and figures there. This uses the original XML archives under `data/raw/` and the fitted coefficients. The cached replay runs on CPU and works without the detector checkpoint.
 

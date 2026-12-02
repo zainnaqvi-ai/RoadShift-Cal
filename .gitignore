@@ -10,3 +10,8 @@ models/*
 !models/platt.json
 results/phase1/run*/
 .local/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.aws/credentials

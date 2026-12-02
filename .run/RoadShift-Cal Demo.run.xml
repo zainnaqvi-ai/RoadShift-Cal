@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="RoadShift-Cal Demo" type="PythonConfigurationType" factoryName="Python">
+    <option name="SDK_HOME" value="$PROJECT_DIR$/.venv/Scripts/python.exe" />
+    <option name="IS_MODULE_SDK" value="false" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="MODULE_MODE" value="true" />
+    <option name="SCRIPT_NAME" value="streamlit" />
+    <option name="PARAMETERS" value="run demo/app.py" />
+    <method v="2" />
+  </configuration>
+</component>
